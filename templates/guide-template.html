@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>游遍中国·河北篇 · 离线攻略页模板</title>
+<!--
+  游遍中国·河北篇 攻略模板
+  说明：本页为离线 HTML 模板，示例 JSON 仅演示排版；真实数据由技能运行时从 references 静态库与联网结果注入。
+  地图链接生成依赖 ../scripts/map-links.js（HebeiMapLinks）；脚本不可用时降级为关键词搜索占位。
+  坐标口径：未取得景区入口可靠坐标前走地图关键词搜索，不以区县中心代替。
+-->
+<style>
+  :root{
+    --ink:#1f2933; --sub:#52606d; --line:#e4e7eb; --bg:#f5f7f9; --card:#ffffff;
+    --brand:#1a6fb0; --brand-soft:#e8f2f9; --warn:#b45309; --warn-soft:#fef3c7;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;}
+  .wrap{max-width:960px;margin:0 auto;padding:20px 16px 64px;}
+  header.hero{background:linear-gradient(135deg,var(--brand),#2b8cc4);color:#fff;border-radius:16px;padding:24px;}
+  header.hero h1{margin:0 0 6px;font-size:24px;}
+  header.hero p{margin:0;opacity:.92;}
+  .lang-switch{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;}
+  .lang-switch button{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.15);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer;}
+  .lang-switch button.active{background:#fff;color:var(--brand);}
+  section{margin-top:26px;}
+  h2{font-size:18px;margin:0 0 12px;border-left:4px solid var(--brand);padding-left:10px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+  .card h3{margin:0 0 6px;font-size:16px;}
+  .meta{color:var(--sub);font-size:13px;}
+  .tags{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;}
+  .tag{background:var(--brand-soft);color:var(--brand);border-radius:6px;padding:2px 8px;font-size:12px;}
+  .links{margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;}
+  .links a{font-size:13px;color:var(--brand);text-decoration:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;}
+  .links a:hover{background:var(--brand-soft);}
+  table{width:100%;border-collapse:collapse;font-size:14px;}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;}
+  th{color:var(--sub);font-weight:600;}
+  .note{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:13px;}
+  .placeholder{color:var(--sub);font-size:13px;}
+  footer{margin-top:32px;color:var(--sub);font-size:12px;text-align:center;}
+  .map-canvas{border:1px dashed var(--line);border-radius:12px;background:#fff;padding:14px;color:var(--sub);font-size:13px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <h1 data-i18n="title">游遍中国·河北篇</h1>
+    <p data-i18n="subtitle">河北本地出行指南：景点 · 美食 · 购物 · 摄影 · 交通 · 主题线路</p>
+    <div class="lang-switch" id="langSwitch">
+      <button data-lang="zh" class="active">中文</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="ru">RU（待补充）</button>
+      <button data-lang="ja">JA（待补充）</button>
+    </div>
+  </header>
+
+  <section>
+    <h2 data-i18n="overview">区域概览</h2>
+    <div class="card">
+      <p id="overviewText" class="placeholder">河北省辖 11 个地级市；本模板示例数据仅演示排版，实际以技能静态库与联网结果为准。</p>
+      <div class="tags">
+        <span class="tag">石家庄</span><span class="tag">唐山</span><span class="tag">秦皇岛</span>
+        <span class="tag">邯郸</span><span class="tag">邢台</span><span class="tag">保定</span>
+        <span class="tag">张家口</span><span class="tag">承德</span><span class="tag">沧州</span>
+        <span class="tag">廊坊</span><span class="tag">衡水</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="transport">交通表</h2>
+    <div class="card">
+      <table id="transportTable">
+        <thead><tr><th data-i18n="mode">方式</th><th data-i18n="route">线路/枢纽</th><th data-i18n="note">说明</th></tr></thead>
+        <tbody>
+          <tr><td>民航</td><td>石家庄正定国际机场（SJW，省内枢纽）；唐山 TVS、秦皇岛 BPE、邯郸 HDG、邢台 XNT、张家口 ZQZ、承德 CDE 为支线</td><td>航线与时刻以机场及航司当日公告为准；保定、沧州、廊坊、衡水无在用客运民航机场，就近中转。</td></tr>
+          <tr><td>高铁/铁路</td><td>石家庄、保定、邯郸、邢台（京广通道），唐山、秦皇岛（津山/京哈方向），张家口（京张方向）、承德（京沈方向）等</td><td>本模板不固化车次号与精确票价，车次、历时与票价以 12306 当日查询为准。</td></tr>
+          <tr><td>公路/接驳</td><td>城市公交与客运；坝上、太行山区、长城段落、唐山湾海岛与白洋淀需公路/船班接驳</td><td>客运班线、景区直通车、游船与索道以承运方和景区当日公告为准。</td></tr>
+        </tbody>
+      </table>
+      <p class="note" style="margin-top:10px;" data-i18n="transportNote">在建或规划铁路、公路在取得正式通车/通航公告前不作为已通客运依据；暴雪、暴雨、大风、潮汐与管制可能导致停运、停航或限流。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="attractions">景点</h2>
+    <div class="grid" id="attractionList"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="foods">美食</h2>
+    <div class="grid" id="foodList"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="shopping">购物伴手礼</h2>
+    <div class="grid" id="shopList"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="photos">摄影点位</h2>
+    <div class="grid" id="photoList"></div>
+  </section>
+
+  <section>
+    <h2 data-i18n="tips">实用提示</h2>
+    <div class="card" id="tipsList">
+      <ul>
+        <li data-i18n="tip1">博物馆、纪念馆与热门景区普遍实名预约、分时限流；提前在官方渠道核对放票、闭馆与优惠政策。</li>
+        <li data-i18n="tip2">坝上与山地昼夜温差大、注意保暖防晒；海滨关注潮汐风浪，长城与山岳段穿防滑鞋、按开放步道游览。</li>
+        <li data-i18n="tip3">本模板不代购票、不代预约；门票、索道、游船、停车与开放时间以景区当日官方公示为准。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-i18n="maps">地图跳转</h2>
+    <div class="map-canvas" id="mapCanvas">
+      点位地图链接在运行时由 HebeiMapLinks 生成（高德/百度/腾讯三平台）；无可靠入口坐标时走关键词搜索，不以区县中心代替。
+    </div>
+  </section>
+
+  <footer>
+    <span data-i18n="footer">图片仅供参考，实景以现场为准；车次、票价、班次与船班以 12306、承运方及官方当日公告为准。</span>
+  </footer>
+</div>
+
+<script src="../scripts/map-links.js"></script>
+<script>
+/* 示例数据：真实注入时替换为 references 静态库条目；id 与主库一致 */
+var SAMPLE = {
+  attractions: [
+    { id:'att-001', name:'正定古城旅游区', district:'石家庄市正定县', grade:'国家 5A（2026-12）', keyword:'正定古城 石家庄', desc:'国家历史文化名城，古城墙、隆兴寺与密集古建片区。' },
+    { id:'att-031', name:'山海关景区（天下第一关）', district:'秦皇岛市山海关区', grade:'国家 5A', keyword:'山海关古城 天下第一关', desc:'明长城东部重要关城，含天下第一关与古城街巷。' },
+    { id:'att-032', name:'老龙头', district:'秦皇岛市山海关区', grade:'国家 5A 关联点', keyword:'老龙头 山海关', desc:'长城伸入渤海的入海石城与海神庙片区。' },
+    { id:'att-069', name:'白洋淀景区', district:'保定市安新县', grade:'国家 5A', keyword:'白洋淀景区 安新', desc:'华北浅水湖淀，芦苇水道、游船与水乡景观。' },
+    { id:'att-102', name:'承德避暑山庄及周围寺庙景区', district:'承德市双桥区', grade:'国家 5A', keyword:'避暑山庄 承德', desc:'大型皇家园林与外庙建筑群，世界文化遗产。' },
+    { id:'att-088', name:'崇礼冰雪旅游度假区', district:'张家口市崇礼区', grade:'冰雪度假区', keyword:'崇礼滑雪度假区 张家口', desc:'冬奥雪上项目相关片区，雪道与运营以雪场公告为准。' }
+  ],
+  foods: [
+    { id:'food-019', name:'保定驴肉火烧', keyword:'保定驴肉火烧', desc:'圆火烧夹卤驴肉与焖子，趁热配小米粥。' },
+    { id:'food-031', name:'沧州火锅鸡', keyword:'沧州火锅鸡', desc:'酱香麻辣火锅鸡，蘸醋蒜、可涮菜。' },
+    { id:'food-023', name:'莜面窝窝', keyword:'莜面窝窝 张家口', desc:'莜面蒸制蜂窝卷，蘸羊肉或蘑菇卤。' }
+  ],
+  shopping: [
+    { id:'shop-001', name:'赞皇大枣', keyword:'赞皇大枣 石家庄', desc:'太行山区大枣，肉厚糖分足，袋装密封防潮。' },
+    { id:'shop-002', name:'赵县雪花梨', keyword:'赵县雪花梨', desc:'汁多脆甜，果期购买、防压碰。' }
+  ],
+  photos: [
+    { id:'photo-001', name:'正定古城晨昏', keyword:'正定古城墙 夜景', desc:'古城墙与城楼晨昏侧光、夜景灯光（具体机位以摄影库为准）。' },
+    { id:'photo-002', name:'老龙头入海石城', keyword:'老龙头 入海石城', desc:'长城与海面交汇，日出与涨潮时段构图（具体机位以摄影库为准）。' }
+  ]
+};
+
+var I18N = {
+  zh: { title:'游遍中国·河北篇', subtitle:'河北本地出行指南：景点 · 美食 · 购物 · 摄影 · 交通 · 主题线路', overview:'区域概览', transport:'交通表', mode:'方式', route:'线路/枢纽', note:'说明', attractions:'景点', foods:'美食', shopping:'购物伴手礼', photos:'摄影点位', tips:'实用提示', maps:'地图跳转', transportNote:'在建或规划铁路、公路在正式通车前不作为已通客运依据；极端天气可能导致停运停航。', tip1:'博物馆与热门景区普遍实名预约，凭证件入园；提前核对放票时间。', tip2:'坝上与山地温差大、注意保暖；海滨注意潮汐风浪，长城山岳注意防滑。', tip3:'本模板不代购票、不代预约；票价与开放时间以景区当日公示为准。', footer:'图片仅供参考；车次、票价、班次以 12306 及官方当日公告为准。' },
+  en: { title:'Travel Across China · Hebei', subtitle:'Local Hebei guide: attractions, food, souvenirs, photo spots, transport and themed routes', overview:'Overview', transport:'Transport', mode:'Mode', route:'Route / Hub', note:'Note', attractions:'Attractions', foods:'Food', shopping:'Souvenirs', photos:'Photo Spots', tips:'Practical Tips', maps:'Map Links', transportNote:'Rail and road projects under construction are not treated as open until official launch; severe weather may suspend services.', tip1:'Museums and popular sights usually require real-name reservation; bring your ID.', tip2:'Large temperature swings on the plateau and mountains; mind tides and coastal winds, and slippery Great Wall steps.', tip3:'This template does not book tickets; fares and hours follow official notices.' },
+  ru: { title:'待补充', subtitle:'待补充（字段级俄文译文待补）', overview:'待补充', transport:'待补充', mode:'待补充', route:'待补充', note:'待补充', attractions:'待补充', foods:'待补充', shopping:'待补充', photos:'待补充', tips:'待补充', maps:'待补充', transportNote:'待补充', tip1:'待补充', tip2:'待补充', tip3:'待补充', footer:'待补充' },
+  ja: { title:'待补充', subtitle:'待补充（字段级日文译文待补）', overview:'待补充', transport:'待补充', mode:'待补充', route:'待补充', note:'待补充', attractions:'待补充', foods:'待补充', shopping:'待补充', photos:'待补充', tips:'待补充', maps:'待补充', transportNote:'待补充', tip1:'待补充', tip2:'待补充', tip3:'待补充', footer:'待补充' }
+};
+
+function linksFor(item){
+  if (typeof HebeiMapLinks === 'undefined' || !HebeiMapLinks.searchLinks) {
+    return { amap:'#', baidu:'#', tencent:'#' };
+  }
+  // 河北跨 11 市，city 留空，由关键词与地图自行定位，避免被单一城市限制。
+  return HebeiMapLinks.searchLinks(item.keyword, '');
+}
+
+function renderCards(list, mountId){
+  var mount = document.getElementById(mountId);
+  if (!mount) return;
+  mount.innerHTML = '';
+  list.forEach(function(item){
+    var card = document.createElement('div');
+    card.className = 'card';
+    var links = linksFor(item);
+    card.innerHTML =
+      '<h3>' + item.name + '</h3>' +
+      '<div class="meta">' + (item.district ? item.district + ' · ' : '') + (item.grade || '') + '</div>' +
+      '<p class="placeholder">' + item.desc + '</p>' +
+      '<div class="links">' +
+        '<a href="' + links.amap + '" target="_blank" rel="noopener">高德地图</a>' +
+        '<a href="' + links.baidu + '" target="_blank" rel="noopener">百度地图</a>' +
+        '<a href="' + links.tencent + '" target="_blank" rel="noopener">腾讯地图</a>' +
+      '</div>';
+    mount.appendChild(card);
+  });
+}
+
+function applyLang(lang){
+  var dict = I18N[lang] || I18N.zh;
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var key = el.getAttribute('data-i18n');
+    if (dict[key]) el.textContent = dict[key];
+  });
+  document.documentElement.lang = lang === 'en' ? 'en' : (lang === 'ru' ? 'ru' : (lang === 'ja' ? 'ja' : 'zh-CN'));
+  document.querySelectorAll('#langSwitch button').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-lang') === lang);
+  });
+}
+
+document.getElementById('langSwitch').addEventListener('click', function(e){
+  var btn = e.target.closest('button');
+  if (btn) applyLang(btn.getAttribute('data-lang'));
+});
+
+renderCards(SAMPLE.attractions, 'attractionList');
+renderCards(SAMPLE.foods, 'foodList');
+renderCards(SAMPLE.shopping, 'shopList');
+renderCards(SAMPLE.photos, 'photoList');
+applyLang('zh');
+</script>
+</body>
+</html>
